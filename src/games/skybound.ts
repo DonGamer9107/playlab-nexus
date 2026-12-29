@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { GameContext, GameModule, Medal, TrialResult } from '../types';
+import type { GameContext, GameModule, Medal, TrialResult, ModuleDiagnostics } from '../types';
 import { ExplorerAvatar } from '../hub/nexusHub';
 import { createMetalPanelTexture, createPhaseTexture } from '../services/textures';
 
@@ -87,9 +87,11 @@ export class SkyboundCircuitModule implements GameModule {
   private running = false;
   private paused = false;
   private completed = false;
+  private disposed = false;
   private result: TrialResult | null = null;
   private time = 0;
   private hudTimer = 0;
+  private diagnosticsEnabled = false;
   private touchMove = { x: 0, y: 0 };
 
   public create(context: GameContext): void {
@@ -898,7 +900,8 @@ export class SkyboundCircuitModule implements GameModule {
       summaryNote: `Cleared in ${timeSec.toFixed(1)}s • ${this.falls} fall${this.falls === 1 ? '' : 's'} • ${this.shardsCollected}/3 shards`,
     };
     this.ctx.audio.playVictory();
-    this.ctx.onComplete(this.result);
+    this.disposed = true;
+  this.ctx.onComplete(this.result);
   }
 
   private pushHud(): void {
@@ -922,6 +925,17 @@ export class SkyboundCircuitModule implements GameModule {
   public getScene(): THREE.Scene { return this.scene; }
   public getCamera(): THREE.PerspectiveCamera { return this.camera; }
   public getResult(): TrialResult | null { return this.result; }
+  public getDiagnostics?(): ModuleDiagnostics {
+    return {
+      moduleId: this.id,
+      mounted: !!this.ctx,
+      paused: this.paused,
+      disposed: this.disposed,
+      activeObjects: this.platforms.length + this.shards.length,
+      geometries: 0, // procedural Three.js geometry only
+      materials: 0, // tracked via material counts if needed
+    };
+  }
   public resize(width: number, height: number): void {
     this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
