@@ -1,0 +1,20 @@
+{
+  "name": "PLAYLAB: NEXUS — 3D Game Universe",
+  "short_name": "PLAYLAB: NEXUS",
+  "description": "Zero-login, procedural Three.js 3D game hub with playable trials, Creator Lab V1, and versioned local persistence.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05070d",
+  "theme_color": "#00e5ff",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./covers/skybound.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
